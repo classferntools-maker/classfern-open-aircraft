@@ -11,6 +11,7 @@ What it changes (and nothing else):
 Usage: python3 -I paint.py c172|cub <source Models folder> <brand svg folder> <out folder>"""
 import io, os, subprocess, sys
 import numpy as np, cv2
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
 
 TEAL = np.array([15, 107, 87], float); WHITE = np.array([242, 242, 236], float); YELLOW = np.array([244, 210, 122], float)
@@ -49,6 +50,41 @@ def recolour(img, hue_lo, hue_hi, sat_min, target, vref, region=None):
     new = np.clip(target[None, None, :] * (V / vref)[:, :, None], 0, 255)
     img[:, :, :3] = img[:, :, :3] * (1 - w[:, :, None]) + new * w[:, :, None]; return int((w > 0.5).sum())
 
+def wing_logo(img, acfile, objname, cx, cz, logo_svg, h_m):
+    """The Classfern lockup on the TOP of one wing, read from above and behind: its words run towards the aircraft's right
+    wing tip and the top of the letters points forward. (cx, cz): the logo's centre on the wing in the model's AC axes
+    (x aft, z left), h_m its height in metres. The place on the texture comes from the wing's own top triangles."""
+    import ac3d
+    H, W = img.shape[:2]; mats, root = ac3d.parse(acfile); o = [q for q in ac3d.all_objs(root) if q.name == objname][0]; P = o.wverts
+    uvpx = lambda r: np.array([(r[1] * o.texrep[0] + o.texoff[0]) * W, (1 - (r[2] * o.texrep[1] + o.texoff[1])) * H])
+    tris = []
+    for (mi, fl, a, b, c) in o.tris:
+        p = [P[a[0]], P[b[0]], P[c[0]]]; n = np.cross(p[1] - p[0], p[2] - p[0]); n /= np.linalg.norm(n) + 1e-12
+        if n[1] > 0.4:   # facing up (the wing top is curved)
+            X = np.array([[q[0], q[2], 1] for q in p]); U = np.array([uvpx(r) for r in (a, b, c)])
+            if abs(np.linalg.det(X)) > 1e-9: tris.append((X, np.linalg.solve(X, U)))   # (x, z, 1) -> (u, v) pixels, exact on this triangle
+    def find(x, z):
+        for X, A in tris:
+            l = np.linalg.solve(X.T, np.array([x, z, 1]))
+            if (l >= -1e-6).all(): return A
+        return None
+    A = find(cx, cz); assert A is not None, ('no top triangle under the logo', objname)
+    ppm = np.linalg.norm(A[0]) ; hpx = int(round(h_m * ppm * 2))   # render the logo at twice the texture's resolution there
+    logo = svg(logo_svg, hpx); h, w = logo.shape[:2]; s = h_m / h
+    # logo pixel (px, py) -> (x, z): x = cx + (py - h/2) s (down = aft), z = cz - (px - w/2) s (right = aircraft right)
+    L = np.array([[-s, 0, cz + w / 2 * s], [0, s, cx - h / 2 * s]])   # rows: z, x  -> reorder to (x, z, 1)
+    Lxz = np.array([L[1], L[0], [0, 0, 1]])
+    M = (A.T @ Lxz)[:2]                                       # (px, py, 1) -> (u, v)
+    # the corners must fall on top triangles mapped the same way (one flat paint area), within 2 pixels
+    err = 0
+    for px, py in ((0, 0), (w, 0), (0, h), (w, h)):
+        x, z, _ = Lxz @ [px, py, 1]; B = find(x, z); assert B is not None, ('logo corner off the wing', objname, round(x, 3), round(z, 3))
+        err = max(err, float(np.abs(np.array([x, z, 1]) @ B - M @ [px, py, 1]).max()))
+    assert err < 2, ('logo crosses a seam in the paint', objname, err)
+    warped = cv2.warpAffine(np.ascontiguousarray(logo), M, (W, H), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+    a = warped[:, :, 3:4] / 255.0; img[:, :, :3] = img[:, :, :3] * (1 - a) + warped[:, :, :3] * a
+    return {'wing': objname, 'px_per_m': round(float(ppm), 1), 'seam_err_px': round(err, 2)}
+
 def c172(src, brand, out):
     rep = {}
     near_white_ink = lambda s: (s.mean(2) < 222) | ((s.max(2) - s.min(2)) > 30)
@@ -67,6 +103,9 @@ def c172(src, brand, out):
     w = load(os.path.join(src, 'wing.png'))
     rep['wing registration px'] = erase(w, [(150, 140, 278, 505), (150, 1525, 278, 1905)], near_white_ink)
     rep['wing blue->teal px'] = recolour(w, 195, 255, 0.25, TEAL, 0.40)
+    lk = os.path.join(brand, 'classfern-lockup.svg')   # white wings: the teal pill lockup (brand rule)
+    rep['wing logos'] = [wing_logo(w, os.path.join(src, 'c172-common.ac'), 'wing_left', 0.48, 3.9, lk, 0.40),
+                         wing_logo(w, os.path.join(src, 'c172-common.ac'), 'wing_right', 0.48, -3.9, lk, 0.40)]
     save(w, os.path.join(out, 'c172-wing.png'))
     for a, b in (('prop.png', 'c172-prop.png'), ('glass-alpha.png', 'c172-glass.png')): save(load(os.path.join(src, a)), os.path.join(out, b))
     return rep
@@ -92,6 +131,9 @@ def cub(src, brand, out):
     rep['wings yellow->white px'] = recolour(t, 38, 70, 0.45, WHITE, 0.98, region=wing)
     rep['yellow->teal px'] = recolour(t, 38, 70, 0.45, TEAL, 0.98, region=(1 - soft) * (1 - wing))
     t[:, :, :3] = t[:, :, :3] * (1 - soft[:, :, None]) + np.clip(tex, 0, 255) * soft[:, :, None]
+    lk = os.path.join(brand, 'classfern-lockup.svg')   # white wings: the teal pill lockup (brand rule)
+    rep['wing logos'] = [wing_logo(t, os.path.join(src, 'PA-18.ac'), 'wing_l_p18', 0.52, 3.2, lk, 0.42),
+                         wing_logo(t, os.path.join(src, 'PA-18.ac'), 'wing_r_p18', 0.52, -3.2, lk, 0.42)]
     knock = svg(os.path.join(brand, 'classfern-lockup-knockout.svg'), CUB_LOGO_H)
     for (cx, cy, rot) in CUB_LOGOS: paste(t, knock, cx, cy, rot)
     save(t, os.path.join(out, 'cub-texture.png'))
