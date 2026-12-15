@@ -1,0 +1,50 @@
+CLASSFERN FLIGHT SIMULATOR - OPEN-LICENCE AIRCRAFT
+==================================================
+
+The two aircraft models in this folder are free software, made by the FlightGear community and
+converted and repainted for the Classfern flight simulator by Classfern Ltd (December 2026).
+They are separate files, loaded by the simulator when a flight starts. The simulator's own
+program (the other files in /assets/aviation/sim/) is Classfern's own work and is not part of them.
+
+You may copy, change and share these aircraft files under the GNU General Public License.
+The full licence texts are next to this file: COPYING-GPL-2.0.txt and COPYING-GPL-3.0.txt.
+There is NO WARRANTY, to the extent permitted by law.
+
+Source code (the original models and textures, our converter scripts and our repaint):
+  https://github.com/classferntools-maker/classfern-open-aircraft
+Credits page: https://lessonplanner.info/aviation/flight-simulator-trial/aircraft-credits/
+
+
+1. c172.glb, c172.parts.json - shown in the simulator as the "Classfern 172 trainer"
+   Original: Cessna 172P for FlightGear, by the c172p team - https://github.com/c172p-team/c172p
+   (commit 66ae50bd092ab2487caea3f53fbee7640920cdb9). Licence: GNU GPL version 2.
+   Authors (from the package): onox, ludomotico (Juan Vera del Campo), Gilberto Agostinho,
+   Fernando Barbosa, Wayne Bragg, Daniel Dubreuil, Jonathan Redpath, Tuomas Kuosmanen,
+   Anders Gidenstam, Waldo Kitty, Jonathan Schellhase, Horacio, D-ECHO, Jarl Arntzen,
+   Benedikt Hallinger, Sascha Reissner, Josh Davidson, algefaen; original by David Megginson.
+   Propeller blade adapted by them from a model by Syd Adams and Heiko Schulz (c182s, GPL v2).
+
+2. cub.glb, cub.parts.json - shown in the simulator as the "Classfern Cub"
+   Original: Piper J-3 Cub / PA-18 Super Cub for FlightGear (the PA-18 variant is used) -
+   https://github.com/wlbragg/J3Cub (commit 7d9c8d34ffd24aaaab7f1448cd14573d16f3d26e).
+   Licence: GNU GPL (the package ships the GPL version 3 text; its liveries folder the GPL version 2 text).
+   Authors (from the package): original David Megginson (3D, FDM), Jim Wilson (instruments),
+   Don Lavelle (3D remodel, instrument and pilot mods, effects, livery); current Erik Hofman
+   (JSBSim FDM), Anders Gidenstam (hydrodynamics), Gilberto Agostinho (livery), Wayne Bragg
+   (3D, systems, variants, effects); with special thanks to the c172p team.
+
+WHAT CLASSFERN CHANGED (December 2026)
+  * Exterior only: the cabin interior, instrument panels, hidden "hot spot" boxes, ground
+    equipment, damage parts and light-beam effects were left out (the simulator's cockpit view
+    uses its own instruments).
+  * The parts were joined into one glTF/GLB file (metres; origin on the ground under the main
+    wheels); moving parts (ailerons, elevator, rudder, flaps, propeller, wheels) were placed on
+    their hinges; the 172's nose leg is drawn as it sits on the ground.
+  * Repainted in the Classfern colours (teal and white, Fern Yellow flash on the Cub) with the
+    Classfern logo. The registrations and the makers' logos and names were painted out.
+    "Cessna", "Piper", "Skyhawk" and "Cub" are names of their owners, used here only to say what
+    the models were made from; the makers have nothing to do with Classfern.
+  * Textures to WebP, geometry compressed (meshopt). *.parts.json lists the moving parts, taken
+    from the original model files.
+  * The GPL covers copyright only and gives no trade mark rights: the Classfern name and logo
+    remain trade marks of Classfern Ltd.

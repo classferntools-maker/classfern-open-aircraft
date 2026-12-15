@@ -1,0 +1,143 @@
+{
+ "aircraft": "Piper PA-18 Super Cub (J-3 Cub / PA-18 family by Wayne Bragg and others, FlightGear) - shown in the Classfern simulator as the \"Classfern Cub\"",
+ "model": "Original: David Megginson (3D, FDM), Jim Wilson (instruments), Don Lavelle (3D remodel, effects, livery). Current: Erik Hofman (JSBSim FDM), Anders Gidenstam (hydrodynamics), Gilberto Agostinho (livery), Wayne Bragg (3D, systems, variants, effects); special thanks to the c172p team",
+ "licence": "GNU GPL (the package ships the GPL version 3 text; its liveries folder the GPL version 2 text)",
+ "source": "https://github.com/wlbragg/J3Cub",
+ "source_commit": "7d9c8d34ffd24aaaab7f1448cd14573d16f3d26e",
+ "axes": "x left, y up, z forward; metres; origin on the ground under the main wheels",
+ "groundPitchDeg": 11.23,
+ "size_m": {
+  "span": 10.65,
+  "length": 7.09,
+  "height": 2.77
+ },
+ "triangles": 39192,
+ "parts": [
+  {
+   "node": "aileron_l",
+   "channel": "ail",
+   "kind": "rotate",
+   "sign": 1,
+   "factor": -18.0,
+   "offset": 0.0
+  },
+  {
+   "node": "aileron_r",
+   "channel": "ail",
+   "kind": "rotate",
+   "sign": -1,
+   "factor": 18.0,
+   "offset": 0.0
+  },
+  {
+   "node": "elevator_p18",
+   "channel": "elevfg",
+   "kind": "rotate",
+   "sign": 1,
+   "table": [
+    [
+     -1.0,
+     -29.0
+    ],
+    [
+     1.0,
+     34.0
+    ]
+   ]
+  },
+  {
+   "node": "flaps_p18",
+   "channel": "flap",
+   "kind": "rotate",
+   "sign": 1,
+   "factor": 30.0,
+   "offset": 0.0
+  },
+  {
+   "node": "propeller_0_p18",
+   "channel": "prop",
+   "kind": "spin",
+   "factor": -1.0,
+   "offset": 0.0
+  },
+  {
+   "node": "propeller_1_p18",
+   "channel": "prop",
+   "kind": "spin",
+   "factor": -1.0,
+   "offset": 0.0
+  },
+  {
+   "node": "propeller_fast_p18",
+   "channel": "prop",
+   "kind": "spin",
+   "factor": -1.0,
+   "offset": 0.0
+  },
+  {
+   "node": "rudder_p18",
+   "channel": "rud",
+   "kind": "rotate",
+   "sign": 1,
+   "factor": 30.0,
+   "offset": 0.0
+  },
+  {
+   "node": "tail_spring_left",
+   "channel": "rud",
+   "kind": "translate",
+   "move": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "factor": 0.06
+  },
+  {
+   "node": "tail_spring_right",
+   "channel": "rud",
+   "kind": "translate",
+   "move": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "factor": -0.06
+  },
+  {
+   "node": "tail_wheel",
+   "channel": "wheel",
+   "kind": "spin",
+   "radius": 0.092,
+   "rollSign": 1,
+   "factor": 1.0,
+   "offset": 0.0
+  },
+  {
+   "node": "tail_wheel_strut_top",
+   "channel": "rud",
+   "kind": "rotate",
+   "sign": 1,
+   "factor": -45.0,
+   "offset": 0.0
+  },
+  {
+   "node": "tyre_l",
+   "channel": "wheel",
+   "kind": "spin",
+   "radius": 0.249,
+   "rollSign": 1,
+   "factor": 1.0,
+   "offset": 0.0
+  },
+  {
+   "node": "tyre_r",
+   "channel": "wheel",
+   "kind": "spin",
+   "radius": 0.249,
+   "rollSign": 1,
+   "factor": 1.0,
+   "offset": 0.0
+  }
+ ]
+}
